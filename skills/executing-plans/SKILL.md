@@ -67,7 +67,7 @@ graph TD
 
 ワークスペースと台帳は `subagent-driven-development` と共有です — 同じディレクトリ、同じ形式 — そのため計画は途中で実行者を変更でき、新しい実行者は同じ台帳から再開します。
 
-- 各計画はワークスペースを持ちます。スキル開始時に `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` を実行します。計画の git-ignore されたディレクトリ（`<repo-root>/.superpowers/sdd/<plan-basename>/`）が出力されます。この計画のすべての成果物（台帳、概要、レビューパッケージ）の置き場です。他の計画のディレクトリを読み書きしてはなりません。
+- 各計画はワークスペースを持ちます。スキル開始時に `bash ../subagent-driven-development/scripts/sdd-workspace PLAN_FILE` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行します。計画の git-ignore されたディレクトリ（`<repo-root>/.superpowers/sdd/<plan-basename>/`）が出力されます。この計画のすべての成果物（台帳、概要、レビューパッケージ）の置き場です。他の計画のディレクトリを読み書きしてはなりません。
 - `<workspace>/progress.md` にこの計画の台帳があるか確認します。1行目があなたの計画ファイルを指名しており、`Task <N>: complete` 行のあるタスクは完了 (DONE) です — やり直さないこと。最初の未完了タスクから再開します。それらのコミットは、あなたのコンテキストが作成を覚えていなくても git に存在します。圧縮後は自分の記憶より台帳と `git log` を信頼します。1行目が別の計画ファイルを指名する台帳は、別の計画の進捗です。触れずに自分のものを新規作成します。
 - 台帳は1行目を識別子として作成します。`# SDD ledger — plan: <plan file path>`。
 - `git clean -fdx` はワークスペースを破壊します（git-ignore されたスクラッチ領域のため）。その場合は `git log` から回復します。
@@ -84,7 +84,7 @@ graph TD
 
 ### 1. タスクの取得
 
-- このスキルの `bash scripts/task-start PLAN_FILE N` を実行します。概要ファイルのパスと BASE（タスクのレビュー範囲を切り出す起点コミット）を1回の呼び出しで出力します。セットアップ時に覚えているタスクも含め、すべてのタスクで概要を読みます。覚えているのは要約であり、概要には正確な値、シグネチャ、テストケースがあります。
+- このスキルの `bash scripts/task-start PLAN_FILE N` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行します。概要ファイルのパスと BASE（タスクのレビュー範囲を切り出す起点コミット）を1回の呼び出しで出力します。セットアップ時に覚えているタスクも含め、すべてのタスクで概要を読みます。覚えているのは要約であり、概要には正確な値、シグネチャ、テストケースがあります。
 - タスクの todo を in_progress にします。
 
 ツール呼び出し1回はコンテキスト全体を読み直す1ターンです。記録作業は作業に相乗りさせます — 台帳への追記はコミットと同じ呼び出しで行い、単独の呼び出しにはしません。
@@ -114,7 +114,7 @@ graph TD
 
 ### 4. タスクの完了
 
-このスキルの `bash scripts/task-done PLAN_FILE N BASE -- <test command>` を、概要がタスク全体に指名するテストコマンドとともに実行します。テストを実行し、全出力をワークスペースに保持し、末尾を出力し、パスした場合のみ完了行を台帳に追記します。
+このスキルの `bash scripts/task-done PLAN_FILE N BASE -- <test command>` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから、概要がタスク全体に指名するテストコマンドとともに実行します。テストを実行し、全出力をワークスペースに保持し、末尾を出力し、パスした場合のみ完了行を台帳に追記します。
 
 `Task <N>: complete (commits <base7>..<head7>, tests: <command> → <result>)`
 
@@ -122,7 +122,7 @@ graph TD
 
 ## 最終レビュー (Final Review)
 
-`bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD` を実行します（MERGE_BASE = ブランチ開始コミット。例: `git merge-base main HEAD`）。出力されたファイルを読んでレビューします。
+`bash ../subagent-driven-development/scripts/review-package PLAN_FILE MERGE_BASE HEAD` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行します（MERGE_BASE = ブランチ開始コミット。例: `git merge-base main HEAD`）。出力されたファイルを読んでレビューします。
 
 **サブエージェントツールがある場合:** 利用可能な最上位モデルでレビュアーをディスパッチします — ブランチ全体のレビューは判断タスクです。`requesting-code-review` の [code-reviewer.md](../requesting-code-review/code-reviewer.md) を使用し、パッケージパス、計画と仕様のパス、計画に Review Focus セクションがあれば原文のまま（計画のテストが行使しない入力クラスと失敗モード — レビュアーは各項目を意図的に確認します）、および台帳の `Ruling:` 行へのポインタを渡して、あなたが行った判断を吟味できるようにします。モデルは明示的に指定します。省略するとセッションのモデルが継承され、最上位でない場合があります。この実行全体で買う唯一の新鮮なコンテキストです。スキップしてはなりません。自分の diff 読みで代替してもなりません。
 

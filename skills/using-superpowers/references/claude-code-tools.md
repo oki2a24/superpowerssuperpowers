@@ -31,9 +31,9 @@
 | ローカルプライベート (gitignored) | `./CLAUDE.local.md` |
 | 管理ポリシー (組織全体) | `/Library/Application Support/ClaudeCode/CLAUDE.md` (macOS), `/etc/claude-code/CLAUDE.md` (Linux/WSL), `C:\Program Files\ClaudeCode\CLAUDE.md` (Windows) |
 
-CLAUDE.md ファイルは `@path/to/file` インポート（相対パスまたは絶対パス、最大5ホップ深さまで）を使用して追加コンテンツを取り込めます。サブディレクトリの `CLAUDE.md` ファイルも自動的に検出され、Claude Code がそれらのサブディレクトリ内のファイルを読み込む際にオンデマンドでロードされます。
+CLAUDE.md ファイルは `@path/to/file` インポート（相対パスまたは絶対パス、最大4ホップ深さまで）を使用して追加コンテンツを取り込めます。サブディレクトリの `CLAUDE.md` ファイルも自動的に検出され、Claude Code がそれらのサブディレクトリ内のファイルを読み込む際にオンデマンドでロードされます。
 
-Claude Code は `AGENTS.md` を直接読み込み**ません**。他のエージェント用にプロジェクトで `AGENTS.md` が既に維持されている場合は、`CLAUDE.md` からそれをインポートし、両方のランタイムが同じ指示を共有できるようにします：
+Claude Code v2.1.277 以降は、作業ディレクトリとその親に `CLAUDE.md` や `CLAUDE.local.md` がない場合、既定で `AGENTS.md` を直接読みます。`/config` の Project instructions で両方を読む設定も可能です。古いバージョンや直接読み込みが無効なセッション、または既定のまま `CLAUDE.md` がある場合は、`CLAUDE.md` からインポートできます（詳細は [公式ドキュメント](https://code.claude.com/docs/en/memory#agentsmd) を参照）：
 
 ```markdown
 @AGENTS.md

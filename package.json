@@ -1,6 +1,6 @@
 {
   "name": "superpowerssuperpowers",
-  "version": "1.12.9",
+  "version": "1.12.10",
   "description": "SuperpowersSuperpowers: 生成AIコーディングハーネスのための高精度インテリジェンス & スキル拡張",
   "type": "module",
   "main": ".opencode/plugins/superpowers.js",

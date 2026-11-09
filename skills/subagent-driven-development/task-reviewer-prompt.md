@@ -113,11 +113,11 @@ Subagent (general-purpose):
 
 **プレースホルダ:**
 - `[MODEL]` — 必須: SKILL.md のモデル選択に従うレビュアーのモデル
-- `[BRIEF_FILE]` — 必須: タスク概要ファイル（`bash scripts/task-brief PLAN N` がパスを表示。実装者が作業したのと同じファイル）
+- `[BRIEF_FILE]` — 必須: タスク概要ファイル（`bash scripts/task-brief PLAN N` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行するとパスを表示。実装者が作業したのと同じファイル）
 - `[GLOBAL_CONSTRAINTS]` — 計画の Global Constraints 節または Spec から逐語転記した拘束要件: 正確な値、形式、コンポーネント間の関係性（プロセス規則はこのテンプレートに既にあるため不要）
 - `[REPORT_FILE]` — 必須: 実装者が詳細レポートを書き込んだファイル
 - `[BASE_SHA]` — このタスク直前のコミット
 - `[HEAD_SHA]` — 現在のコミット
-- `[DIFF_FILE]` — 必須: コントローラーがレビュー用パッケージを書き込んだパス（`bash scripts/review-package PLAN_FILE BASE HEAD` が書き込んだ一意なパスを表示。パッケージがコントローラーの文脈に入ることはない）
+- `[DIFF_FILE]` — 必須: コントローラーがレビュー用パッケージを書き込んだパス（`bash scripts/review-package PLAN_FILE BASE HEAD` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行すると書き込んだ一意なパスを表示。パッケージがコントローラーの文脈に入ることはない）
 
 **レビュアーが返すもの:** 仕様準拠性の判定 (✅/❌/⚠️)、強み、指摘 (Critical/Important/Minor)、タスク品質判定

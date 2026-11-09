@@ -15,7 +15,7 @@ superpowers:subagent-driven-development の一部。タスクレビューが Spe
 
 **どちらの場合も、毎ラウンド:** 実装者は修正し、修正した部分をカバーするテストを再実行し、同じレポートファイルに修正レポートを追記し、短い契約を返します。レビュアーを再派遣する前に、修正レポートがカバーするテスト、実行したコマンド、出力を含むことを確認します。3 つが揃ってから再レビューを派遣します。修正メッセージにはカバーするテストファイルを名指しします — 1 行の修正にスイート全体は要りません。
 
-**再レビューはスコープ付きです。** `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` を実行します（FIX_BASE は直前のレビューが見た HEAD）し、指摘一覧、概要、レポートファイル、表示された差分パスを添えて [re-review-prompt.md](../re-review-prompt.md) を派遣します。再レビュアーは指摘ごとに ADDRESSED または NOT ADDRESSED と判定し、修正差分でのみ新たな破壊をフラグします。修正差分で新たに生じた Critical/Important は未解決一覧に加わります。範囲外の観察は保留 minor として台帳に送ります — ループを広げることはありません。
+**再レビューはスコープ付きです。** `bash scripts/review-package PLAN_FILE FIX_BASE HEAD` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行し（FIX_BASE は直前のレビューが見た HEAD）、指摘一覧、概要、レポートファイル、表示された差分パスを添えて [re-review-prompt.md](../re-review-prompt.md) を派遣します。再レビュアーは指摘ごとに ADDRESSED または NOT ADDRESSED と判定し、修正差分でのみ新たな破壊をフラグします。修正差分で新たに生じた Critical/Important は未解決一覧に加わります。範囲外の観察は保留 minor として台帳に送ります — ループを広げることはありません。
 
 **各ラウンドの後、** 台帳に追記します:
 `Task <N>: fix round <R>/5 (<対応数> addressed, <未解決数> open — <指摘の一行要約>; commits <開始7桁>..<終了7桁>)`

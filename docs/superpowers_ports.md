@@ -195,7 +195,7 @@
 **対象・対応表 (SSOT):**
 
 * 上流のアクティブな15スキル `superpowers-original/skills/<name>/**` は、同じ相対パスの `skills/<name>/**` に対応します。対象名: `brainstorming`, `diagnosing-superpowers`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `using-superpowers`, `verification-before-completion`, `writing-plans`, `writing-skills`。
-* `systematic-debugging/CREATION-LOG.md` は作成経緯の開発ログであり、実行時スキル内容ではないため移植対象から除外。
+* `systematic-debugging/CREATION-LOG.md` は作成経緯の開発ログであり移植対象外。上流 v7.0.2 では圧力シナリオとともに `tests/systematic-debugging/pressure-scenarios/` へ移動された。翻訳済み圧力シナリオ4件も同じ配置へ移動し、開発ログは引き続き除外。
 * 上流 `using-superpowers/references/hermes-tools.md` は移植対象に追加し、メインの `SKILL.md` から参照。
 * 上流 `writing-skills/examples/CLAUDE_MD_TESTING.md` は Antigravity 用の `AGENTS_MD_TESTING.md` で置き換える。これは対象プラットフォーム向けの意図的な代替例（v7.0.1 で上流側も `references/CLAUDE_MD_TESTING.md` へ移動したため、本リポジトリでは `skills/writing-skills/references/AGENTS_MD_TESTING.md` として対応）。
 * `using-superpowers/references/copilot-tools.md` と `opencode-tools.md` はローカルのプラットフォーム追加。`using-git-worktrees/.gitkeep`、`.DS_Store` は上流コンテンツに含めない。
@@ -206,6 +206,8 @@
 * ローカルスキル内の図を Mermaid で表す場合は図の構文適応として扱うが、分岐・選択肢・終端状態を上流と照合する。`writing-skills` の作成ガイドと `render-graphs.js` は Graphviz DOT を基準にする。
 * 日本語への翻訳は意図的な言語適応。プラットフォーム固有のツール参照・テンプレートは、この対応表で理由と対応先を記録した場合のみ意図的適応として扱う。
 * 上流 `subagent-driven-development/scripts/task-brief` は `Task n` 見出しの awk 抽出に対し、本リポジトリの日本語計画向けに `タスク n` 見出しの追加対応（コミット `c76e4ad`、バージョン 1.11.6 で導入）を行う。上流の `Task n` 動作と「見つからない場合の exit 3」経路は保持した上位互換。`task-start`・`task-done`・`sdd-workspace` は見出しをパースしないため、この適応の影響範囲は `task-brief` のみ。
+* `using-superpowers/references/` の Claude Code・Pi・Antigravity の追加ツール表は各ハーネス向けのローカル適応。Codex のモデル指定・待機・role file は、実行時に公開されるツール仕様と上位指示を優先する（上流の full-history での上書き可という記述は、この環境のツール定義と異なる）。Claude Code の AGENTS.md 読込はバージョンと設定に依存し、Pi は慣例の `skills/` をマニフェストなしでも検出できる。
+* `task-brief` は上流の抽出ロジックを保ちつつ、失敗時に既存の出力ファイルを壊さないため一時ファイルを用いる。
 * `writing-plans` のセルフレビューには、上流の5項目に加えて「6. コマンドの正確性： 記述したコマンドがそのディレクトリで実際に動作するか？」の1項目が追加されている（2026-10-19 の監査で人間パートナーの承認を得て意図的なローカル追加として記録）。上流5項目の各文はすべて移植済みであり、この追加項目が既存項目の判定経路を狭めたり手順順序を変えたりしない。
 
 **検証範囲:** ファイル一覧、相互参照、翻訳後の意味、スクリプトとプロンプトを静的に再照合。実行テストおよびプラットフォームのスキルローダーによるロード確認は行っていません。
@@ -323,3 +325,23 @@
 **検証範囲:** リポジトリ既存テスト `tests/test_finish_check.mjs`(7件) / `tests/test_task_brief.mjs`(5件) / `tests/test_hook_output.mjs` / `tests/test_pre_push_hook.mjs` 全 pass、`git diff --check`、3配布マニフェストのバージョン一致（`1.12.5`）と `scripts/finish_check.mjs` のゲート pass、移動・新規ファイルの参照整合確認、`requesting-code-review` の `code-reviewer.md` に基づく読み取り専用レビュー（Important 2件・Minor 5件を指摘され、discovery.md 命名指針の復元・誤字修正・モデル選択規則の復元等として全件修正し、スコープ付き再レビューで承認）。
 
 スキル本文の実ロード実行テストは未実施。
+
+
+### コミットハッシュ: `22f0b463e7a5e579904dd6211a520321035526f7` (Upstream v7.0.2 準拠)
+
+上流を `2ce8aa1` から更新し、15スキルの相対パスと既記録の適応を照合しました。上流で変更された内容と、既存の意味ドリフトは別に確認しました。
+
+**上流更新への対応:**
+
+* `brainstorming`: 初回の短いデザイン、質問・手法選択・調査・視覚提示・保存先の判断経路を更新。`start-server.sh` のプロジェクト相対パスを正規化。
+* `executing-plans` / `subagent-driven-development`: 実行対象のワーキングツリーを基準にする `sdd-repo` とヘルパーの改修、`-C`、タスク識別子と未閉鎖フェンスの扱い、絶対パスによる実行指示を反映。既存の日本語「タスク」見出しも維持。`task-brief` は失敗時に既存出力を失わないよう一時ファイルを使用する安全上の上流外適応を追加。
+* `systematic-debugging`: 上流に合わせて圧力シナリオ4件を `tests/systematic-debugging/pressure-scenarios/` へ移動。開発ログは引き続き除外。
+* 上流 Bash フックの変更は fork 削減と早期 stdout 閉鎖への対応で、Node.js の対応先に Bash ラッパーを追加しない。Windows 実機では未検証。上流の配布インフラ等は移植対象外。
+
+**同時に修復した既存ドリフト:** TDD の実装主体と挙動／実装の逆転、ミューテーションの判定条件、デバッグ時の診断計装と自己正当化表、並行派遣の手順、SDD の後片付け・待機条件、`writing-skills` の汎用的な対象読者と未翻訳箇所。待機条件の「プラットフォームが許す場合」は上流にもある。
+
+**対象と制約:** 15スキルのファイル一覧に理由のない差はなく、シンボリックリンクは双方にない。代替例、ローカルのツール参照と `.gitkeep`、計画・デザインの保存先は上記対応表のとおり。`using-superpowers/references/codex-tools.md` の role file は対応する引数が公開される場合に限り利用し、モデル上書きは現行ツール仕様と上位指示を優先する適応とした。Claude Code と Pi の追加説明も公式仕様に合わせた。
+
+**検証:** `node --test tests/*.mjs` は98件成功、`git diff --check` と変更スクリプトの `bash -n` は成功。上流のサーバーテストは移植先パスに合わせて8件成功、executing-plans の上流テスト20項目と、日本語エラー文に期待値を合わせた上流ワークスペーステストは成功。コードレビューではスクリプトの既存出力消失を修復後に承認され、日本語と上流ロジックのレビューも修正後に承認された。15スキルの frontmatter と相対ファイルリンク43件を静的確認した。Pi 1.5.0 のネイティブローダーで変更した8スキルを展開し、各 `SKILL.md` の本文と一致することを確認した（モデル応答は対象外）。
+
+**未検証・残課題:** Windows 実機での確認は利用可能な環境がないため保留。圧力試験は独立した新規エージェントの選択回答で実施。TDD は無ガイダンス対照5/5が後書きテスト、更新版5/5がテスト先行を選択。brainstorming の調査シナリオは対照・更新版とも5/5が自律調査を選択し、効果を測定できなかった。別の初回デザイン承認シナリオでは対照5回中3回が承認前の実装を選び、更新版は5/5がデザイン提示と承認依頼を選択。systematic-debugging・SDD・dispatching はそれぞれ対照・更新版とも5/5が診断計装・削除待機・並列派遣の期待判断を選択し、効果差は判別できなかった。実際のファイル編集や派遣の実行は対象外であり、全シナリオでの遵守を保証しない。上流テストの一部はパスまたは期待エラー文だけを一時的に調整して実行した。上流 `codex-tools.md` の role file・モデル指定は現在公開されるツール定義と照合し、使用できる機能だけに条件付けた。

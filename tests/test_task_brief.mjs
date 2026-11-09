@@ -8,6 +8,44 @@ import path from 'node:path';
 const briefScript = path.resolve('skills/subagent-driven-development/scripts/task-brief');
 const startScript = path.resolve('skills/executing-plans/scripts/task-start');
 
+test('派生番号を含む日本語タスクを抽出し次の番号で停止する', () => {
+  // why: タスク番号の接頭辞が同じ別タスクの混入を防ぐ。
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brief-id-'));
+  try {
+    const plan = path.join(dir, 'plan.md');
+    const out = path.join(dir, 'brief.md');
+    fs.writeFileSync(plan, '### タスク 6: 親\n#### タスク 6b: 子\n子の内容\n### Task 7: 次\n次の内容\n');
+    const result = spawnSync('bash', [briefScript, plan, '6', out], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(fs.readFileSync(out, 'utf8'), '### タスク 6: 親\n#### タスク 6b: 子\n子の内容\n');
+    const child = spawnSync('bash', [briefScript, plan, '6b', out], { encoding: 'utf8' });
+    assert.equal(child.status, 0, child.stderr);
+    assert.equal(fs.readFileSync(out, 'utf8'), '#### タスク 6b: 子\n子の内容\n');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+test('未閉鎖フェンスが次のタスクを隠す場合は不完全な成果物を残さない', () => {
+  // why: 複数タスクを単一の要件として誤って渡さない。
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brief-fence-'));
+  try {
+    const plan = path.join(dir, 'plan.md');
+    const out = path.join(dir, 'brief.md');
+    fs.writeFileSync(plan, '### タスク 1: 対象\n```text\n### タスク 2: 次\n');
+    fs.writeFileSync(out, '既存の内容\n');
+    fs.chmodSync(out, 0o640);
+    const result = spawnSync('bash', [briefScript, plan, '1', out], { encoding: 'utf8' });
+    assert.equal(result.status, 4, result.stderr);
+    assert.equal(fs.readFileSync(out, 'utf8'), '既存の内容\n');
+    const missing = spawnSync('bash', [briefScript, plan, '9', out], { encoding: 'utf8' });
+    assert.equal(missing.status, 3);
+    assert.equal(fs.readFileSync(out, 'utf8'), '既存の内容\n');
+    fs.writeFileSync(plan, '### タスク 1: 対象\n本文\n');
+    const success = spawnSync('bash', [briefScript, plan, '1', out], { encoding: 'utf8' });
+    assert.equal(success.status, 0, success.stderr);
+    assert.equal(fs.statSync(out).mode & 0o777, 0o640);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 for (const [first, next] of [['タスク', 'Task'], ['Task', 'タスク'], ['タスク', 'タスク'], ['Task', 'Task']]) {
   test(`${first} の本文を抽出し、次の ${next} 見出しで停止する`, () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'task-brief-'));

@@ -49,7 +49,7 @@ Superpowers スキルはデフォルトのシステムプロンプトの挙動�
 
 ## プラットフォーム適応 (Platform Adaptation)
  
-スキルは特定のランタイムのツール名を指すのではなく、アクション（「サブエージェントをディスパッチする」、「todoを作成する」、「ファイルを読み込む」など）で表現されています。プラットフォームごとのツールの対応関係や指示書ファイルの規約については、[claude-code-tools.md](references/claude-code-tools.md)、[codex-tools.md](references/codex-tools.md)、[copilot-tools.md](references/copilot-tools.md)、[gemini-tools.md](references/gemini-tools.md)、[pi-tools.md](references/pi-tools.md)、[antigravity-tools.md](references/antigravity-tools.md)、[muse-tools.md](references/muse-tools.md)、および [opencode-tools.md](references/opencode-tools.md) を参照してください。
+スキルは特定のランタイムのツール名を指すのではなく、アクション（「サブエージェントをディスパッチする」、「todoを作成する」、「ファイルを読み込む」など）で表現されています。使用しているハーネスが以下にある場合は、固有の指示を確認するため、その参照ファイルを読んでください。プラットフォームごとのツールの対応関係や指示書ファイルの規約は、[claude-code-tools.md](references/claude-code-tools.md)、[codex-tools.md](references/codex-tools.md)、[copilot-tools.md](references/copilot-tools.md)、[gemini-tools.md](references/gemini-tools.md)、[pi-tools.md](references/pi-tools.md)、[antigravity-tools.md](references/antigravity-tools.md)、[muse-tools.md](references/muse-tools.md)、および [opencode-tools.md](references/opencode-tools.md) を参照してください。
 
 Hermes Agent のツール対応については、[hermes-tools.md](references/hermes-tools.md) を参照してください。
 
