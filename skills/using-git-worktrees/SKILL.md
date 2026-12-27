@@ -21,9 +21,13 @@ description: 現在のワークスペースからの隔離を必要とする機�
 GIT_DIR=$(cd "$(git rev-parse --git-dir)" 2>/dev/null && pwd -P)
 GIT_COMMON=$(cd "$(git rev-parse --git-common-dir)" 2>/dev/null && pwd -P)
 BRANCH=$(git branch --show-current)
+START_HEAD=$(git rev-parse --verify HEAD 2>/dev/null || echo unborn)
+printf 'GIT_DIR=%s\nGIT_COMMON=%s\nBRANCH=%s\nSTART_HEAD=%s\n' "$GIT_DIR" "$GIT_COMMON" "$BRANCH" "$START_HEAD"
 ```
 
-**サブモジュール・ガード:** `GIT_DIR != GIT_COMMON` は git サブモジュールの内部でも真となります。「すでにワークツリーにいる」と結論付ける前に、サブモジュールではないことを確認してください：
+ステップ 1a でネイティブツールを使う場合に備え、出力された `START_HEAD`（以下の `<START_HEAD>`）を参照できるようにしておきます。
+
+**サブモジュール・ガード:** 「すでにワークツリーにいる」と結論付ける前に、サブモジュールではないことを確認してください：
 
 ```bash
 # これがパスを返す場合、ワークツリーではなくサブモジュールの内部です — 通常のリポジトリとして扱います
@@ -50,9 +54,25 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 
 ### 1a. ネイティブ・ワークツリーツール (推奨)
 
-ユーザーが隔離されたワークスペースを求めた場合（ステップ 0 の同意）、ワークツリーを作成する手段がすでに用意されていますか？ `EnterWorktree`, `WorktreeCreate`, `/worktree` コマンド、または `--worktree` フラグのような名前のツールがあるかもしれません。もしあるなら、それを使用してステップ 2 に進んでください。
+ステップ 0 でユーザーが隔離に同意したら、ワークツリーを作成する手段を確認します。`EnterWorktree`、`create_worktree`、`/worktree` コマンド、`--worktree` フラグなどが利用できれば、それを使います。起点の参照やリビジョンを指定できる場合は `<START_HEAD>` を渡し、作成後に起点のコミットを確認してください。
 
 ネイティブツールは、ディレクトリの配置、ブランチの作成、クリーンアップを自動的に処理します。ネイティブツールがあるのに `git worktree add` を使用すると、ハーネスが管理できない「幽霊のような状態」が生まれてしまいます。
+
+**新しいワークツリー内で作業します。** `EnterWorktree` のようにセッションを移動するツールもあれば、`create_worktree` のように現在の場所に留まって新しいパスを返すツールもあります。以下の起点の確認、ステップ 2 と 3、その後のすべての作業を、新しいワークツリーのパスで行ってください。
+
+**ステップ 2 の前に起点のコミットを確認します。** `<START_HEAD>` が `unborn` ならこの確認は省きます。ネイティブツールがリモートのデフォルトブランチからワークツリーを作成すると、書いたばかりの計画など、プッシュしていないローカルコミットが含まれないことがあります。新しいワークツリー内で次を実行します。
+
+```bash
+if [ "$(git rev-parse HEAD)" != "<START_HEAD>" ]; then
+    if git merge-base --is-ancestor HEAD "<START_HEAD>"; then
+        git merge --ff-only "<START_HEAD>"
+    elif ! git merge-base --is-ancestor "<START_HEAD>" HEAD; then
+        echo "DIVERGED: worktree=$(git rev-parse --short HEAD) start=<START_HEAD>"
+    fi
+fi
+```
+
+`DIVERGED:` が出力された場合や `git merge --ff-only` が失敗した場合は停止し、何もリセットせずに、どのコミットを起点とするかユーザーに尋ねます。それ以外はステップ 2 に進みます。
 
 利用可能なネイティブツールがない場合にのみ、ステップ 1b に進んでください。
 
@@ -77,13 +97,15 @@ git rev-parse --show-superproject-working-tree 2>/dev/null
 
 #### 安全性検証 (プロジェクトローカルディレクトリのみ)
 
-**ワークツリーを作成する前に、ディレクトリが無視されていることを必ず検証してください：**
+指示書で外部パスを指定された場合など、選択したディレクトリがリポジトリ外にある場合はこの確認を省きます。リポジトリ外では `git check-ignore` の終了コードが 128 になります。
+
+**リポジトリ内では、ワークツリーの作成前に選択したディレクトリが無視されることを必ず検証します。** 以下に先ほど選んだディレクトリ（例：`.worktrees`）を代入します。
 
 ```bash
-git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/dev/null
+git check-ignore -q "<project-local-worktree-dir>/"
 ```
 
-**無視されていない場合:** `.gitignore` に追加し、その変更をコミットしてから続行してください。
+**無視されていない場合（終了コード 1）:** `.gitignore` に追加し、その変更をコミットしてから続行してください。
 
 **重要性:** ワークツリーの内容を誤ってリポジトリにコミットするのを防ぎます。
 
@@ -91,10 +113,10 @@ git check-ignore -q .worktrees 2>/dev/null || git check-ignore -q worktrees 2>/d
 
 ```bash
 # 選択された場所に基づいてパスを決定
-path="$LOCATION/$BRANCH_NAME"
+worktree_path="$LOCATION/$BRANCH_NAME"
 
-git worktree add "$path" -b "$BRANCH_NAME"
-cd "$path"
+git worktree add "$worktree_path" -b "$BRANCH_NAME"
+cd "$worktree_path"
 ```
 
 **サンドボックス・フォールバック:** `git worktree add` が権限エラー（サンドボックスによる拒否）で失敗した場合は、ユーザーに「サンドボックスによりワークツリーの作成がブロックされたため、現在のディレクトリで作業を継続します」と伝え、その場所でセットアップとベースラインテストを実行してください。
@@ -107,7 +129,7 @@ cd "$path"
 if [ -f package.json ]; then npm install; fi
 if [ -f Cargo.toml ]; then cargo build; fi
 if [ -f requirements.txt ]; then pip install -r requirements.txt; fi
-if [ -f pyproject.toml ]; then poetry install; fi
+if [ -f poetry.lock ] || grep -q '\[tool\.poetry\]' pyproject.toml 2>/dev/null; then poetry install; fi
 if [ -f go.mod ]; then go mod download; fi
 ```
 
@@ -147,6 +169,7 @@ npm test / cargo test / pytest / go test ./...
 | 作成時に権限エラーが発生 | サンドボックス・フォールバック、その場で作業 |
 | ベースライン中にテストが失敗 | 失敗を報告 + 尋ねる |
 | package.json/Cargo.toml がない | 依存関係のインストールをスキップ |
+| 計画が複数のリポジトリにまたがる | 各リポジトリに同じブランチ名で対応するワークツリーを作成 |
 
 ## 自己正当化の防止 (Common Rationalizations)
 
