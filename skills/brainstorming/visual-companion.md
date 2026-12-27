@@ -85,6 +85,15 @@ bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 bash scripts/start-server.sh --project-dir /path/to/project --open --foreground
 ```
 
+**Cursor:**
+```bash
+# Cursor は切り離されたプロセスを終了するため、スクリプトが自動でフォアグラウンドに切り替わります。
+# ターンをまたいでサーバーを維持するには、Shell ツールで block_until_ms: 0 を指定してください。
+# 次のターンで <project>/.superpowers/brainstorm/<session>/state/server-info を読み、
+# url、screen_dir、state_dir を取得します。server-started の JSON が既に出ていれば、それを使えます。
+bash scripts/start-server.sh --project-dir /path/to/project --open
+```
+
 **その他の環境:** 会話ターンを跨いでサーバーがバックグラウンドで動作し続ける必要があります。環境が分離されたプロセスを終了させてしまう場合は、`--foreground` を使用し、プラットフォームのバックグラウンド実行メカニズムでコマンドを起動してください。
 
 ブラウザから URL にアクセスできない場合（リモート/コンテナ環境でよくあります）、ループバック以外のホストをバインドします：
@@ -285,7 +294,8 @@ bash scripts/start-server.sh \
 ## クリーンアップ (Cleaning Up)
 
 ```bash
-bash scripts/stop-server.sh $SESSION_DIR
+# server-info の state_dir の親にあたるセッションディレクトリを渡します。
+bash scripts/stop-server.sh /path/to/project/.superpowers/brainstorm/12345-1706000000
 ```
 
 セッションで `--project-dir` を使用した場合、モックアップファイルは後で参照できるよう `.superpowers/brainstorm/` に残ります。`/tmp` セッションのみが停止時に削除されます。
