@@ -48,6 +48,8 @@ description: "現在のセッションで独立したタスクを含む実装計
 
 作業は隔離されたワークスペースで行います。`using-git-worktrees` を使って作成するか、現在の環境が既に隔離されていることを確認します。人間の明示的な同意なしに `main` / `master` 上で実装を開始しません。
 
+タスク 1 を派遣する前に、[実装前のブランチ確認](references/branch-guard.md) を読み、手順に従います。
+
 会話の記憶はコンテキスト圧縮を生き残りません。todo だけでなく、台帳ファイルで進捗を追跡します。
 
 1. **計画のワークスペースを特定:** このスキルの `bash scripts/sdd-workspace PLAN_FILE` のスクリプトを絶対パスで指定し、作業を実行するワーキングツリーから実行します。計画専用の git-ignored ディレクトリ（リポジトリの `.superpowers/sdd/` 配下）が、台帳、概要、レポート、レビュー用パッケージの置き場です。他の計画のディレクトリを読んだり書いたりしません。
@@ -144,5 +146,5 @@ Critical/Important の指摘を修正せず、上限時の裁定もせずに次�
 - [実装者プロンプト](implementer-prompt.md)
 - [タスクレビュアープロンプト](task-reviewer-prompt.md)
 - [スコープ付き再レビュープロンプト](re-review-prompt.md)
-- 場面別の参照: [references/batching.md](references/batching.md), [references/cannot-verify.md](references/cannot-verify.md), [references/final-review.md](references/final-review.md), [references/fix-loop.md](references/fix-loop.md), [references/handling-reports.md](references/handling-reports.md), [references/preflight.md](references/preflight.md), [references/resuming.md](references/resuming.md)
+- 場面別の参照: [references/branch-guard.md](references/branch-guard.md), [references/batching.md](references/batching.md), [references/cannot-verify.md](references/cannot-verify.md), [references/final-review.md](references/final-review.md), [references/fix-loop.md](references/fix-loop.md), [references/handling-reports.md](references/handling-reports.md), [references/preflight.md](references/preflight.md), [references/resuming.md](references/resuming.md)
 - `scripts/task-brief`, `scripts/sdd-workspace`, `scripts/review-package` はすべて `bash` 経由で実行します。
