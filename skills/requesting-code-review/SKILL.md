@@ -12,7 +12,6 @@ description: タスク完了時、大規模な機能実装後、またはマー�
 ## レビューを依頼するタイミング
 
 **必須:**
-- `subagent-driven-development` の各タスク完了後
 - 大規模な機能の実装完了後
 - `main` ブランチへのマージ前
 
@@ -20,6 +19,8 @@ description: タスク完了時、大規模な機能実装後、またはマー�
 - 行き詰まったとき（新しい視点を得るため）
 - リファクタリング前（ベースラインの確認）
 - 複雑なバグを修正した後
+
+**計画の実行中は、実行スキルのレビュー手順に従います。** `subagent-driven-development` では、専任のレビュアーが各タスクを確認します。`subagent-driven-development` と `executing-plans` はどちらも、最後に [code-reviewer.md](code-reviewer.md) を使ってブランチ全体を一度レビューします。各タスクの完了後に独自のレビューを追加しないでください。
 
 ## 依頼の手順
 
@@ -35,43 +36,16 @@ HEAD_SHA=$(git rev-parse HEAD)
 `general-purpose` サブエージェントをディスパッチし、[code-reviewer.md](code-reviewer.md) にあるテンプレートを埋めます。
 
 **プレースホルダ:**
-- `{DESCRIPTION}` - 何を構築したかの簡潔な要約。
-- `{PLAN_OR_REQUIREMENTS}` - 本来どうあるべきか（計画ファイル、タスクテキスト、または要件）。
-- `{BASE_SHA}` - 開始コミット。
-- `{HEAD_SHA}` - 終了コミット。
+- `[DESCRIPTION]` - 何を構築したかの簡潔な要約。
+- `[PLAN_OR_REQUIREMENTS]` - 本来どうあるべきか（計画ファイル、タスクテキスト、または要件）。
+- `[BASE_SHA]` - 開始コミット。
+- `[HEAD_SHA]` - 終了コミット。
 
 **3. フィードバックへの対応:**
 - **Critical (致命的)**: 直ちに修正が必要です。
-- **Important (重要)**: 次のステップに進む前に修正すべきです。
+- **Important (重要)**: 次のステップに進む前に修正してください。
 - **Minor (軽微)**: 後で対応するためにメモしておきます。
 - 反論: レビュアーの指摘が誤っていると思われる場合は、技術的な根拠（理由）を持って説明してください。
-
-## 例 (Example)
-
-```text
-[タスク 2: 検証機能の追加 を完了]
-
-あなた: 次に進む前に、コードレビューを依頼します。
-
-BASE_SHA=$(git log --oneline | grep "Task 1" | head -1 | cut -d' ' -f1)
-HEAD_SHA=$(git rev-parse HEAD)
-
-[コードレビュアー・サブエージェントを派遣]
-  DESCRIPTION: 4つの問題タイプを検知する verifyIndex() と repairIndex() を追加
-  PLAN_OR_REQUIREMENTS: docs/plans/deployment-plan.md のタスク 2
-  BASE_SHA: a7981ec
-  HEAD_SHA: 3df7661
-
-[サブエージェントの回答]:
-  強み: クリーンなアーキテクチャ、実用的なテスト
-  指摘事項:
-    重要: 進捗インジケータが不足している
-    軽微: 報告間隔にマジックナンバー (100) が使用されている
-  評価: 続行して良い
-
-あなた: [進捗インジケータを修正]
-[タスク 3 へ進む]
-```
 
 ## 自己正当化の防止 (Common Rationalizations)
 
