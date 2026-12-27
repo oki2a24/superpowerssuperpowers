@@ -9,7 +9,7 @@ description: 新しいスキルを作成する時、既存のスキルを編集�
 
 **スキルの作成とは、プロセス文書にテスト駆動開発（TDD）を適用することです。**
 
-**個人のスキルは、ランタイムごとのスキルディレクトリ**（このリポジトリではプロジェクトの `skills/`、またはお使いのハーネスが定めるグローバルのスキルディレクトリ）に配置されます。Codex、Copilot CLI、Gemini CLI はいずれも `~/.agents/skills/` をクロスランタイムの別名として認識します（各ランタイムの配置先は `using-superpowers/references/` の各ツール対応ドキュメントを参照してください）。
+**個人のスキルは、ランタイムごとのスキルディレクトリ**（このリポジトリではプロジェクトの `skills/`、またはお使いのハーネスが定めるグローバルのスキルディレクトリ）に配置されます。Codex、Copilot CLI、Gemini CLI はいずれも `~/.agents/skills/` をクロスランタイムの別名として認識します。Claude Code では `~/.claude/skills/` を使います。Gemini CLI の配置先は [gemini-tools.md](../using-superpowers/references/gemini-tools.md) を参照してください。
 
 あなたはテストケース（圧力シナリオ）を書き、それが失敗するのを見て（ベースラインの振る舞い）、スキル（ドキュメント）を書き、テストが成功するのを見て（エージェントが従う）、リファクタリング（抜け穴を塞ぐ）します。
 
@@ -348,8 +348,8 @@ helper1, helper2, step3, pattern4
 - [ ] 正当化/失敗のパターンを特定する
 
 **GREENフェーズ - 最小限のスキルを書く：**
-- [ ] 名前は文字、数字、ハイフンのみを使用（括弧/特殊文字は不可）
-- [ ] 必須の`name`と`description`を持つYAML frontmatter（最大1024文字。[仕様](https://agentskills.io/specification)を参照）
+- [ ] `name` はディレクトリ名と一致する64文字以内の英小文字・数字・ハイフンで構成し、先頭・末尾・連続するハイフンは禁止します。
+- [ ] 必須の`name`と`description`を持つYAML frontmatter（`description` は最大1,024文字。[仕様](https://agentskills.io/specification)を参照）
 - [ ] descriptionは「Use when...」で始まり、特定のトリガー/症状を含む
 - [ ] descriptionは三人称で書かれている
 - [ ] 検索のためのキーワードを全体に含める（エラー、症状、ツール）

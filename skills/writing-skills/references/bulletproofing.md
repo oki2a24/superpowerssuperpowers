@@ -44,7 +44,7 @@ superpowers:writing-skills の一部: ベースラインの失敗が規律の失
 
 ### 正当化テーブルを構築する
 
-ベースラインテストから正当化をキャプチャします（下記のテストセクションを参照）。エージェントが作るすべての言い訳がテーブルに入ります：
+ベースラインテストから正当化をキャプチャします（[testing-skills-with-subagents.md](testing-skills-with-subagents.md)を参照）。エージェントが作るすべての言い訳がテーブルに入ります：
 
 ```markdown
 | 言い訳 | 現実 |
