@@ -46,8 +46,30 @@ test('未閉鎖フェンスが次のタスクを隠す場合は不完全な成�
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });
 
+test('最終タスクには計画全体の制約を含め、派遣指示や末尾の検証を除く', () => {
+  // why: 実装者には全体制約を渡し、計画全体の検証は最終レビュー前に実行者が行う。
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'brief-header-'));
+  try {
+    const plan = path.join(dir, 'plan.md');
+    const out = path.join(dir, 'brief.md');
+    fs.writeFileSync(plan, [
+      '# 計画', '> **AIエージェントへの指示:** 派遣する', '',
+      '## グローバル制約 (Global Constraints)', '設定を維持する', '---',
+      '## フェーズ 1', '作業の背景', '### タスク 1: 本文',
+      '~~~', '## タスク 2: 例示', '~~~', '## 最終検証', 'Expected: 成功',
+    ].join('\r\n'));
+    const result = spawnSync('bash', [briefScript, plan, '1', out], { encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stderr, /## 最終検証/);
+    const brief = fs.readFileSync(out, 'utf8');
+    assert.match(brief, /設定を維持する\n\n---\n\n### タスク 1: 本文\n~~~\n## タスク 2: 例示\n~~~\n$/);
+    assert.doesNotMatch(brief, /派遣する|作業の背景|最終検証|Expected:/);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
 for (const [first, next] of [['タスク', 'Task'], ['Task', 'タスク'], ['タスク', 'タスク'], ['Task', 'Task']]) {
   test(`${first} の本文を抽出し、次の ${next} 見出しで停止する`, () => {
+    // why: 見出しの言語が混在しても、計画のヘッダーと対象の本文だけを渡す。
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'task-brief-'));
     try {
       const plan = path.join(dir, 'plan.md');
@@ -56,7 +78,9 @@ for (const [first, next] of [['タスク', 'Task'], ['Task', 'タスク'], ['タ
       fs.writeFileSync(plan, `# 計画\n### ${next} 10: 別番号\n対象外\n${expected}## ${next} 2: 次\n次の本文\n`);
       const result = spawnSync('bash', [briefScript, plan, '1', out], { encoding: 'utf8' });
       assert.equal(result.status, 0, result.stderr);
-      assert.equal(fs.readFileSync(out, 'utf8'), expected);
+      const brief = fs.readFileSync(out, 'utf8');
+      assert.match(brief, /^> .*Global Constraints/);
+      assert.equal(brief.slice(brief.indexOf('# 計画')), `# 計画\n\n---\n\n${expected}`);
       const missing = spawnSync('bash', [briefScript, plan, '9', out], { encoding: 'utf8' });
       assert.equal(missing.status, 3);
     } finally {
