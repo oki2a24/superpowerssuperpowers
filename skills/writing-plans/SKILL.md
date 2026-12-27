@@ -42,7 +42,7 @@ description: "マルチステップタスクの仕様や要件に基づいて、
 ```markdown
 # [機能名] 実装計画
 
-> **AIエージェントへの指示:** REQUIRED SUB-SKILL: この計画をタスクごとに実装するには、移植された `subagent-driven-development` スキル（推奨）または `executing-plans` スキルを起動して使用してください。ステップには追跡用のチェックボックス (`- [ ]`) を使用します。
+> **AIエージェントへの指示:** REQUIRED SUB-SKILL: この計画をタスクごとに実装するには、移植された `subagent-driven-development` スキルまたは `executing-plans` スキルを起動して使用してください。ステップには追跡用のチェックボックス (`- [ ]`) を使用します。
 
 **目標:** [この計画で構築する内容を説明する一文]
 
@@ -80,7 +80,7 @@ description: "マルチステップタスクの仕様や要件に基づいて、
 
 **ファイル:**
 - 作成: `exact/path/to/file.py`
-- 変更: `exact/path/to/existing.py:123-145`
+- 変更: `exact/path/to/existing.py`
 - テスト: `tests/exact/path/to/test.py`
 
 **インターフェース (Interfaces):**
@@ -113,7 +113,7 @@ def test_specific_behavior():
 
 ```bash
 git add tests/path/test.py src/path/file.py
-git commit -m "feat: add specific feature"
+git commit -m "add specific feature"
 ```
 ````
 
