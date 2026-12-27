@@ -97,8 +97,8 @@ def test_specific_behavior():
 
 - [ ] **ステップ 2: テストが失敗することを確認するために実行**
 
-実行: `pytest tests/path/test.py::test_name -v`
-期待値: "function not defined"でFAIL
+Run: `pytest tests/path/test.py::test_name -v`
+Expected: 「function not defined」で FAIL
 
 - [ ] **ステップ 3: `exact/path/to/file.py` に `function(input: InputType) -> ResultType` を実装**
 
@@ -106,8 +106,8 @@ def test_specific_behavior():
 
 - [ ] **ステップ 4: テストがパスすることを確認するために実行**
 
-実行: `pytest tests/path/test.py::test_name -v`
-期待値: PASS
+Run: `pytest tests/path/test.py::test_name -v`
+Expected: PASS
 
 - [ ] **ステップ 5: コミット**
 
