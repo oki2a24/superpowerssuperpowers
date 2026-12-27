@@ -202,6 +202,8 @@ bash scripts/start-server.sh \
 </div>
 ```
 
+`.card-image` は子要素を縦に並べます（`min-height: 140px`）。複数の要素（例 `.mock-nav` と `.mock-content`）を組み合わせたモックアップも横方向に見切れず、直下の `img` と `svg` は中央に配置されます。
+
 ### モックアップコンテナ
 
 ```html
