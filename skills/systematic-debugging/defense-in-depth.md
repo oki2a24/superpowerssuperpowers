@@ -53,13 +53,17 @@ function initializeWorkspace(projectDir: string, sessionId: string) {
 **目的:** 特定のコンテキスト（例：テスト環境）での危険な操作を防止する。
 
 ```typescript
+import { tmpdir } from 'node:os';
+import { resolve, normalize, sep } from 'node:path';
+
 async function gitInit(directory: string) {
   // テスト中は、一時ディレクトリ以外での git init を拒否する
   if (process.env.NODE_ENV === 'test') {
     const normalized = normalize(resolve(directory));
     const tmpDir = normalize(resolve(tmpdir()));
 
-    if (!normalized.startsWith(tmpDir)) {
+    const prefix = tmpDir.endsWith(sep) ? tmpDir : tmpDir + sep;
+    if (normalized !== tmpDir && !normalized.startsWith(prefix)) {
       throw new Error(
         `テスト中に一時ディレクトリ以外での git init を拒否しました: ${directory}`
       );
