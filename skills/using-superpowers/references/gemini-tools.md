@@ -17,7 +17,7 @@
 | スキルを呼び出す | `activate_skill` |
 | サブエージェントを派遣する (`Subagent (general-purpose):` テンプレート) | `agent_name: "generalist"` を指定した `invoke_agent` （チャット構文 `@generalist` 経由でも呼び出し可能 — [サブエージェントサポート](#サブエージェントサポート)を参照） |
 | 複数の並列派遣 | 1つの応答内に複数の `invoke_agent` 呼び出し |
-| タスクのトラッキング（「TODOを作成する」「完了マークをつける」） | `write_todos` (ステータス: pending, in_progress, completed, cancelled, blocked) |
+| タスクのトラッキング（「TODOを作成する」「完了マークをつける」） | 利用可能な場合は `write_todos` (ステータス: pending, in_progress, completed, cancelled, blocked) |
 
 ## 指示ファイル (Instructions file)
 
@@ -53,7 +53,6 @@ Gemini CLI は並列サブエージェント派遣をサポートしています
 
 | ツール | 目的 |
 |------|---------|
-| `save_memory` (レガシー) | `experimental.memoryV2 = false` の際にセッション間で事実を永続化します |
 | `get_internal_docs` | Gemini CLI にバンドルされているドキュメントを検索します |
 | `ask_user` | ユーザーに構造化された質問を提示します（テキスト / 単一選択 / 複数選択） |
 | `enter_plan_mode` / `exit_plan_mode` | 読み取り専用の計画モードへの切替および離脱を行ないます |

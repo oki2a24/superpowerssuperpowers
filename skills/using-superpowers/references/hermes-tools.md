@@ -14,9 +14,9 @@
 | ファイル名で検索する | `terminal` から `find` を使う |
 | URL を取得・閲覧する | `web_extract(urls=[...])` |
 | Web 検索をする | `web_search(query=...)` |
-| サブエージェントを派遣する | `delegate_task(goal=..., context=..., toolsets=[...], role="leaf")` |
+| サブエージェントを派遣する | `delegate_task(goal=..., context=..., role="leaf")` |
 | タスクを追跡する | `todo` ツール |
-| スキルを呼び出す | `skill_view("skill-name")` |
+| スキルを呼び出す | `skill_view("superpowerssuperpowers:skill-name")` |
 
 ## 指示ファイル
 
@@ -27,14 +27,14 @@
 Hermes Agent には `skill_view` と `skills_list` を含む `skills` ツールセットがあります。Superpowers スキルは次のように呼び出します。
 
 ```text
-skill_view("brainstorming")
-skill_view("test-driven-development")
+skill_view("superpowerssuperpowers:brainstorming")
+skill_view("superpowerssuperpowers:test-driven-development")
 ```
 
 `skill_view` がスキルを見つけられない場合（プラグインの登録が完了する前など）は、次のパスから `SKILL.md` を直接読み込みます。
 
 ```text
-read_file(path="~/.hermes/plugins/superpowers/skills/<skill-name>/SKILL.md")
+read_file(path="~/.hermes/plugins/superpowerssuperpowers/skills/<skill-name>/SKILL.md")
 ```
 
 このフォールバックは、ネイティブなスキル読み込み機能を持たない他のハーネスと同じ考え方です。
@@ -44,7 +44,7 @@ read_file(path="~/.hermes/plugins/superpowers/skills/<skill-name>/SKILL.md")
 分離したサブエージェントには `delegate_task` を使います。
 
 ```text
-delegate_task(goal="...", context="...", toolsets=[...], role="leaf")
+delegate_task(goal="...", context="...", role="leaf")
 ```
 
 このツールが利用できない場合、存在しないツールを作り出さず、インラインで作業します。

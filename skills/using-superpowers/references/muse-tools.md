@@ -13,7 +13,7 @@
 | ファイル名で検索する | `glob` 指定の `search` |
 | URL の内容を取得する | `web_fetch` |
 | Web 検索を実行する | `web_search` |
-| スキルを呼び出す | `skills/<name>/SKILL.md` に対する `read_file` またはネイティブのスキルツール |
+| スキルを呼び出す | `skills/<name>/SKILL.md` に対する `read_file` または `read_skill` |
 | サブエージェントを派遣する（`Subagent (general-purpose):` テンプレート） | プロンプトを埋めて `subagent_spawn` |
 | タスクのトラッキング（「todoを作成する」「完了マークをつける」） | `write_todos` または `bash` によるタスクファイル管理 |
 | ユーザーに質問する | `request_user_input` |
@@ -24,7 +24,7 @@
 
 ## スキルの起動
 
-Muse は `muse skills` によるネイティブのスキルサポートを持ちます。Superpowers スキルを起動するには、その `SKILL.md` を読んで指示に従います。ブートストラップ（`using-superpowers`）はプラグインフックにより `SessionStart` で自動注入されます — 既に従っているため、再ロードしないでください。
+Muse では `read_skill` にスキルカタログ上の ID またはパスを渡します。`SKILL.md` を直接読むこともできます。ブートストラップ（`using-superpowers`）はプラグインフックにより `SessionStart` で自動注入されます — 既に従っているため、再ロードしないでください。
 
 ## サブエージェントの派遣
 
