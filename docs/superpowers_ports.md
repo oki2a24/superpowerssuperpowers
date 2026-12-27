@@ -196,7 +196,7 @@
 
 * 上流のアクティブな15スキル `superpowers-original/skills/<name>/**` は、同じ相対パスの `skills/<name>/**` に対応します。対象名: `brainstorming`, `diagnosing-superpowers`, `dispatching-parallel-agents`, `executing-plans`, `finishing-a-development-branch`, `receiving-code-review`, `requesting-code-review`, `subagent-driven-development`, `systematic-debugging`, `test-driven-development`, `using-git-worktrees`, `using-superpowers`, `verification-before-completion`, `writing-plans`, `writing-skills`。
 * `systematic-debugging/CREATION-LOG.md` は作成経緯の開発ログであり移植対象外。上流 v7.0.2 では圧力シナリオとともに `tests/systematic-debugging/pressure-scenarios/` へ移動された。翻訳済み圧力シナリオ4件も同じ配置へ移動し、開発ログは引き続き除外。
-* 上流 `using-superpowers/references/hermes-tools.md` は移植対象に追加し、メインの `SKILL.md` から参照。
+* 上流 `using-superpowers/references/hermes-tools.md` は移植対象に追加し、メインの `SKILL.md` から参照。Hermes のプラグイン名とスキルの名前空間はこのリポジトリの `superpowerssuperpowers` に合わせる。
 * 上流 `writing-skills/examples/CLAUDE_MD_TESTING.md` は Antigravity 用の `AGENTS_MD_TESTING.md` で置き換える。これは対象プラットフォーム向けの意図的な代替例（v7.0.1 で上流側も `references/CLAUDE_MD_TESTING.md` へ移動したため、本リポジトリでは `skills/writing-skills/references/AGENTS_MD_TESTING.md` として対応）。
 * `using-superpowers/references/copilot-tools.md` と `opencode-tools.md` はローカルのプラットフォーム追加。`using-git-worktrees/.gitkeep`、`.DS_Store` は上流コンテンツに含めない。
 * ローカルにのみある `observation-distiller`、`roadmap-management`、`session-coordination`、`session-handoff`、`session-retrospective` は、このリポジトリ独自の観察記録・計画管理・セッション運用スキルであり、上流 `obra/superpowers` に対応するアクティブスキルがないため移植・同期対象外。
@@ -206,8 +206,8 @@
 * ローカルスキル内の図を Mermaid で表す場合は図の構文適応として扱うが、分岐・選択肢・終端状態を上流と照合する。`writing-skills` の作成ガイドと `render-graphs.js` は Graphviz DOT を基準にする。
 * 日本語への翻訳は意図的な言語適応。プラットフォーム固有のツール参照・テンプレートは、この対応表で理由と対応先を記録した場合のみ意図的適応として扱う。
 * 上流 `subagent-driven-development/scripts/task-brief` は `Task n` 見出しの awk 抽出に対し、本リポジトリの日本語計画向けに `タスク n` 見出しの追加対応（コミット `c76e4ad`、バージョン 1.11.6 で導入）を行う。上流の `Task n` 動作と「見つからない場合の exit 3」経路は保持した上位互換。`task-start`・`task-done`・`sdd-workspace` は見出しをパースしないため、この適応の影響範囲は `task-brief` のみ。
-* `using-superpowers/references/` の Claude Code・Pi・Antigravity の追加ツール表は各ハーネス向けのローカル適応。Codex のモデル指定・待機・role file は、実行時に公開されるツール仕様と上位指示を優先する（上流の full-history での上書き可という記述は、この環境のツール定義と異なる）。Claude Code の AGENTS.md 読込はバージョンと設定に依存し、Pi は慣例の `skills/` をマニフェストなしでも検出できる。
-* `task-brief` は上流の抽出ロジックを保ちつつ、失敗時に既存の出力ファイルを壊さないため一時ファイルを用いる。
+* `using-superpowers/references/` の Claude Code・Pi・Antigravity の追加ツール表は各ハーネス向けのローカル適応。Codex のモデル指定・待機・role file は、実行時に公開されるツール仕様と上位指示を優先する（v7.1.0 からは上流でも履歴全体を継承する場合の上書きは不可）。Claude Code の AGENTS.md 読込はバージョンと設定に依存し、Pi は慣例の `skills/` をマニフェストなしでも検出できる。
+* `task-brief` は上流の抽出ロジックを保ちつつ、失敗時に既存の出力ファイルを壊さないため一時ファイルを用いる。v7.1.0 では日本語のフェーズ見出しと「AIエージェントへの指示」も識別し、上書き時の読み書き権限を既存の権限と umask の両方で制限する。
 * `writing-plans` のセルフレビューには、上流の5項目に加えて「6. コマンドの正確性： 記述したコマンドがそのディレクトリで実際に動作するか？」の1項目が追加されている（2026-10-19 の監査で人間パートナーの承認を得て意図的なローカル追加として記録）。上流5項目の各文はすべて移植済みであり、この追加項目が既存項目の判定経路を狭めたり手順順序を変えたりしない。
 
 **検証範囲:** ファイル一覧、相互参照、翻訳後の意味、スクリプトとプロンプトを静的に再照合。実行テストおよびプラットフォームのスキルローダーによるロード確認は行っていません。
@@ -345,3 +345,32 @@
 **検証:** `node --test tests/*.mjs` は98件成功、`git diff --check` と変更スクリプトの `bash -n` は成功。上流のサーバーテストは移植先パスに合わせて8件成功、executing-plans の上流テスト20項目と、日本語エラー文に期待値を合わせた上流ワークスペーステストは成功。コードレビューではスクリプトの既存出力消失を修復後に承認され、日本語と上流ロジックのレビューも修正後に承認された。15スキルの frontmatter と相対ファイルリンク43件を静的確認した。Pi 1.5.0 のネイティブローダーで変更した8スキルを展開し、各 `SKILL.md` の本文と一致することを確認した（モデル応答は対象外）。
 
 **未検証・残課題:** Windows 実機での確認は利用可能な環境がないため保留。圧力試験は独立した新規エージェントの選択回答で実施。TDD は無ガイダンス対照5/5が後書きテスト、更新版5/5がテスト先行を選択。brainstorming の調査シナリオは対照・更新版とも5/5が自律調査を選択し、効果を測定できなかった。別の初回デザイン承認シナリオでは対照5回中3回が承認前の実装を選び、更新版は5/5がデザイン提示と承認依頼を選択。systematic-debugging・SDD・dispatching はそれぞれ対照・更新版とも5/5が診断計装・削除待機・並列派遣の期待判断を選択し、効果差は判別できなかった。実際のファイル編集や派遣の実行は対象外であり、全シナリオでの遵守を保証しない。上流テストの一部はパスまたは期待エラー文だけを一時的に調整して実行した。上流 `codex-tools.md` の role file・モデル指定は現在公開されるツール定義と照合し、使用できる機能だけに条件付けた。
+
+### コミットハッシュ: `522986dabe61efd8bee711a6ffe30df679cf6195` (Upstream v7.1.0 準拠)
+
+`22f0b46` から上流を更新した。上流の変更は11スキル41ファイル。日本語版では既存の意味差も含めて同じ11スキルの44ファイルを更新し、配布マニフェスト3件を `1.12.11` に揃えた。
+
+**移植済みスキルの更新**
+
+* `brainstorming` の初回の質問、短い修正を全行提示した場合の承認と計画省略、ビジュアルコンパニオンの選択操作・起動引数・Cursor 判定を同期。
+* `diagnosing-superpowers` の記録内の命令を引用から除き、GitHub の検索語、下書き保存前の秘匿化、本人の言葉を扱う際の投稿保留条件を同期。
+* `executing-plans` と `subagent-driven-development` の編集前のブランチ確認、計画別の作業領域、全体制約を含むタスク概要、計画末尾の検証、台帳の証跡、レビュー資料を同期。混在見出しのテストは、概要にヘッダーを含める上流の新仕様に合わせた。
+* `using-git-worktrees` の起点と配置、`finishing-a-development-branch` の削除直前の再確認と無視対象の資料保護、`requesting-code-review` の重複レビュー防止と判定形式を同期。
+* `systematic-debugging` の3回失敗時の参照先、待機関数の既定値、一時ディレクトリの境界判定を修正。圧力資料4件のパスは既に正しかった。
+* `using-superpowers` の Claude Code、Codex、Gemini CLI、Hermes、Muse 対応表を更新。Codex アプリで手動作成したワークツリーと表示中の作業先の違いを明記。
+* `writing-plans` の実行方式の選択と計画例、`writing-skills` の命名・サイズ基準、圧力試験の対象、DOT の CRLF 読み取りと描画失敗時の終了コードを同期。
+
+**既存の意味差の修復**
+
+調査結果の補足を任意に戻し、診断の `quality-evidence.md` と `session-discovery.md` で未対応の指摘の判定と別環境からの形式の類推禁止を復元した。実装者の報告条件と15行未満の上限、`code-reviewer.md` の `With fixes` も修復した。独立レビューで指摘された計画例のラベルは `Run:` と `Expected:` に統一し、修正後の読み取り専用レビューで承認された。
+
+**対象と適応**
+
+上流15スキル81ファイルを照合した。更新のない `dispatching-parallel-agents`、`receiving-code-review`、`test-driven-development`、`verification-before-completion` は変更なし。新規の `references/branch-guard.md` を同じ位置に追加した。シンボリックリンクは双方になく、代替例、ローカル専用参照、保存先、日本語見出しと出力保護の適応は対応表のとおり。独自5スキル、開発ログ、上流の配布・プラグイン基盤は対象外。上流シェルフックの POSIX 対応は Node.js 版の出力契約に変更を要しない。
+
+**検証と限界**
+
+* `node --test tests/*.mjs` は99件成功。シェルと JavaScript の構文検査、差分検査に成功。Pi 1.12.0 のスキルローダーとコマンド展開処理で15件の本文一致を確認した。コード例を除く相対リンク49件の参照先を確認した。
+* 上流テストを移植先に向け、サーバー156件、計画実行25項目、SDD 106項目、ワークツリー完了処理19項目、診断構造59件が成功。必要に応じて一時コピーでパス・抽出見出し・検索語・期待エラー文を日本語版に合わせた。描画18件は一時導入した WebAssembly 版 Graphviz と上流のスタブで確認した。
+* 独立したエージェントに旧版と更新版で各4問を提示した。更新版では無視対象のモックを保持し、記録内の命令を引用から除外した。ブランチ変更時は両版で編集を停止した。一行修正は上流冒頭の即実行と全行提示時の承認条件が重なる。追加試験では色の値まで指定した例は即実行、入力検証の修正方法を提案する例は承認依頼を選んだ。独自の優先順位は追加していない。回答のみの試験であり、実操作や判断の再現率は未検証。
+* Windows・Cursor 実機、GitHub への投稿、ネイティブ版 Graphviz は未検証。上流の20,000バイト制限は従来どおり日本語版の配布ゲートに適用していない。今回の対象で超過するのは `brainstorming`、`executing-plans`、`writing-skills`。
