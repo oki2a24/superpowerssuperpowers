@@ -276,7 +276,7 @@ hermes plugins uninstall superpowerssuperpowers
 
 ---
 
-## 🔧 開発時の配布バージョンとプッシュ前チェック
+## 🔧 開発時の配布バージョンと Git フック
 
 配布マニフェスト `package.json`、`antigravity-extension.json`、`.codex-plugin/plugin.json` の `version` は同じ値に揃えてください。プッシュ前チェックは `scripts/finish_check.mjs` でコア変更時の版更新漏れと3つの版の不一致を検出します。
 
@@ -286,9 +286,10 @@ hermes plugins uninstall superpowerssuperpowers
 git config --local core.hooksPath .githooks
 ```
 
-これにより `git push` の前に自動でチェックが実行されます。手動で確認する場合は、次のコマンドを使います。
+`git commit` の直前にステージ済みの内容を HEAD と比較します。`skills/`、`observations/`、`scripts/`、`agents/`、ルートの `AGENTS.md` を変更するコミットでは、3ファイルの版番号（例 `1.12.13`）を同じ新しい値に上げ、一緒にステージしてください。更新漏れや版の引き下げがあるとコミットを中止します。`git push` の前にも `origin/main` を基準に検査します。手動で確認する場合は、次のコマンドを使います。
 
 ```bash
+node scripts/finish_check.mjs --staged
 node scripts/finish_check.mjs origin/main
 node --test tests/test_finish_check.mjs tests/test_pre_push_hook.mjs
 ```

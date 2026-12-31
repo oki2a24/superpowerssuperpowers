@@ -8,14 +8,25 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 
-const baseRef = process.argv[2] || 'origin/main';
+const staged = process.argv[2] === '--staged';
+const baseRef = staged ? 'HEAD' : process.argv[2] || 'origin/main';
+
+/** 通常の3要素の配布版を数値順に比較する。 */
+function increased(before, after) {
+  const valid = /^(0|[1-9]\d*)[.](0|[1-9]\d*)[.](0|[1-9]\d*)$/;
+  if (![before, after].every(v => typeof v === 'string' && valid.test(v))) return false;
+  const old = before.split('.').map(BigInt);
+  const next = after.split('.').map(BigInt);
+  const i = old.findIndex((value, index) => value !== next[index]);
+  return i >= 0 && next[i] > old[i];
+}
 
 function runGit(args) {
   const result = spawnSync('git', args, { encoding: 'utf8' });
   if (result.status !== 0) {
     console.error(`Git command failed: git ${args.join(' ')}`);
     console.error(result.stderr);
-    return null;
+    process.exit(1);
   }
   return result.stdout.trim();
 }
@@ -25,64 +36,63 @@ console.log(`--- Finish Check (Baseline: ${baseRef}) ---`);
 let hasError = false;
 
 // 1. Dirty Check
-const status = runGit(['status', '--porcelain']);
-if (status) {
-  console.error('❌ FAIL: 未コミットまたは未追跡のファイルがあります。');
-  console.error(status);
-  hasError = true;
-} else {
-  console.log('✅ Git Status: Clean');
+if (!staged) {
+  const status = runGit(['status', '--porcelain']);
+  if (status) {
+    console.error('❌ FAIL: 未コミットまたは未追跡のファイルがあります。');
+    console.error(status);
+    hasError = true;
+  } else {
+    console.log('✅ Git Status: Clean');
+  }
 }
 
 // 2. Delta Analysis & Version Check
-const diff = runGit(['diff', '--name-only', `${baseRef}..HEAD`]);
-if (diff !== null) {
-  const files = diff.split('\n').filter(f => f.length > 0);
-  const coreDirectories = ['skills/', 'observations/', 'scripts/', 'agents/'];
-  const coreFiles = ['AGENTS.md'];
-  const versionManifests = ['package.json', 'antigravity-extension.json', '.codex-plugin/plugin.json'];
+const diff = runGit(['diff', '--no-renames', '--name-only', '-z',
+  ...(staged ? ['--cached', baseRef] : [`${baseRef}..HEAD`]), '--']);
+const files = diff.split('\0').filter(Boolean);
+const versionManifests = ['package.json', 'antigravity-extension.json', '.codex-plugin/plugin.json'];
 
-  const hasCoreChanges = files.some(f => 
-    coreDirectories.some(dir => f.startsWith(dir)) || 
-    coreFiles.includes(f)
-  );
-  if (hasCoreChanges) {
-    const missingVersionUpdates = versionManifests.filter(manifest => !files.includes(manifest));
-    if (missingVersionUpdates.length > 0) {
-      missingVersionUpdates.forEach(manifest => {
-        console.error(`❌ FAIL: コアに変更がありますが、${manifest} のバージョンが更新されていません。`);
-      });
-      hasError = true;
+const coreDirectories = ['skills/', 'observations/', 'scripts/', 'agents/'];
+const hasCoreChanges = files.some(f =>
+  coreDirectories.some(dir => f.startsWith(dir)) ||
+  f === 'AGENTS.md'
+);
+const manifestVersions = versionManifests.map(manifest => {
+  try {
+    const content = staged ? runGit(['show', ':' + manifest]) : readFileSync(manifest, 'utf8');
+    const version = JSON.parse(content).version;
+    if (hasCoreChanges) {
+      const previous = JSON.parse(runGit(['show', baseRef + ':' + manifest])).version;
+      if (!increased(previous, version)) {
+        console.error(`❌ FAIL: コアに変更がありますが、${manifest} のバージョンが更新されていません。（${previous} → ${version}）`);
+        hasError = true;
+      }
     }
-  }
-
-  const manifestVersions = versionManifests.map(manifest => {
-    try {
-      return [manifest, JSON.parse(readFileSync(manifest, 'utf8')).version];
-    } catch (error) {
-      console.error(`❌ FAIL: ${manifest} のバージョンを読み取れません: ${error.message}`);
-      hasError = true;
-      return [manifest, undefined];
-    }
-  });
-  const distinctVersions = new Set(manifestVersions.map(([, version]) => version));
-  if (distinctVersions.size !== 1 || distinctVersions.has(undefined)) {
-    console.error(`❌ FAIL: 配布マニフェストのバージョンが一致しません: ${manifestVersions.map(([manifest, version]) => `${manifest}=${version ?? '未設定'}`).join(', ')}`);
+    return [manifest, version];
+  } catch (error) {
+    console.error(`❌ FAIL: ${manifest} のバージョンを読み取れません: ${error.message}`);
     hasError = true;
-  } else {
-    console.log(`✅ Version: Synchronized (${manifestVersions[0][1]})`);
+    return [manifest, undefined];
   }
+});
+const distinctVersions = new Set(manifestVersions.map(([, version]) => version));
+if (distinctVersions.size !== 1 || distinctVersions.has(undefined)) {
+  console.error(`❌ FAIL: 配布マニフェストのバージョンが一致しません: ${manifestVersions.map(([manifest, version]) => `${manifest}=${version ?? '未設定'}`).join(', ')}`);
+  hasError = true;
+} else {
+  console.log(`✅ Version: Synchronized (${manifestVersions[0][1]})`);
+}
 
-  // 変更ファイルリストの提示（AI へのヒント）
-  if (files.length > 0) {
-    console.log('\n--- セッション内の変更ファイル ---');
-    files.forEach(f => console.log(`  ${f}`));
-  }
+// 変更ファイルリストの提示（AI へのヒント）
+if (files.length > 0) {
+  console.log('\n--- セッション内の変更ファイル ---');
+  files.forEach(f => console.log(`  ${f}`));
 }
 
 if (hasError) {
   process.exit(1);
 } else {
-  console.log('\n✨ All checks passed. 完了を宣言する準備ができています。');
+  console.log('\n✨ All checks passed.');
   process.exit(0);
 }

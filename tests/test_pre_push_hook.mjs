@@ -58,3 +58,40 @@ test('pre-push hook blocks a commit with mismatched distribution versions', (t) 
   assert.match(`${push.stdout}\n${push.stderr}`, /バージョンが一致しません/);
   assert.equal(git(remoteDir, ['rev-parse', 'refs/heads/main']), baseCommit);
 });
+
+test('pre-commit はステージ済みのコア変更と実際の版の上昇を照合する', (t) => {
+  // why: 作業ツリーだけの更新やマニフェストの整形で配布版の更新漏れを隠せないようにする。
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'version-index-'));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  git(dir, ['init']);
+  git(dir, ['config', 'user.name', 'Test']);
+  git(dir, ['config', 'user.email', 'test@example.invalid']);
+  for (const folder of ['.codex-plugin', 'scripts', 'observations']) fs.mkdirSync(path.join(dir, folder));
+  fs.copyFileSync(FINISH_CHECK, path.join(dir, 'scripts/finish_check.mjs'));
+  const manifests = ['package.json', 'antigravity-extension.json', '.codex-plugin/plugin.json'];
+  const setVersion = version => manifests.forEach(file =>
+    fs.writeFileSync(path.join(dir, file), JSON.stringify({ version })));
+  setVersion('1.0.9');
+  git(dir, ['add', '.']);
+  git(dir, ['commit', '-m', 'base']);
+  git(dir, ['config', 'core.hooksPath', path.join(ROOT, '.githooks')]);
+  fs.writeFileSync(path.join(dir, 'observations/test.md'), '変更');
+  git(dir, ['add', 'observations']);
+  const blocked = () => {
+    const result = spawnSync('git', ['commit', '-m', 'invalid'], { cwd: dir, encoding: 'utf8' });
+    assert.notEqual(result.status, 0);
+    assert.match(result.stderr, /バージョン/);
+  };
+  setVersion('1.0.10');
+  blocked();
+  for (const version of ['1.0.8', '1.0.9', 'invalid']) {
+    setVersion(version);
+    for (const file of manifests) fs.appendFileSync(path.join(dir, file), '\n');
+    git(dir, ['add', '.']);
+    blocked();
+  }
+  setVersion('1.0.10');
+  git(dir, ['add', '.']);
+  setVersion('1.0.9');
+  git(dir, ['commit', '-m', 'valid']);
+});
