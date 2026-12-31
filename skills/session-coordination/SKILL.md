@@ -1,9 +1,11 @@
 ---
 name: session-coordination
-description: "Peer-Agent Coordination (GPAC) プロトコルに基づき、サブセッションのライフサイクル（SPAWN/REPORT/IMPORT）を管理します。"
+description: "非推奨。ユーザーが session-coordination または GPAC の使用を明示した場合に限り使用します。"
 ---
 
 # セッション間連携 (GPAC)
+
+> 2027年1月1日から非推奨です。2027年4月1日以降、告知公開から90日以上経過した最初のリリースで削除予定です。一般的な委譲依頼では起動・提案しません。[移行手順](../../README.md#gpac-deprecation)
 
 ## 概要
 大規模なタスクを独立したサブセッションに切り出し、コンテキストをクリーンに保ちながら並行作業を進めるための連携プロトコルです。

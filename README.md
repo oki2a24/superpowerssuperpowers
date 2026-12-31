@@ -28,7 +28,6 @@
 本プロジェクト独自の、長期的なコンテキスト管理と「英知」の蓄積に特化した知能レイヤー。
 *   **知見の蒸留 (Distillation)**: 実戦での学びを「知見の地層 (Observation Strata)」として抽出し、ポータブルな資産へ変換。
 *   **継続性 (Continuity)**: 大規模セッションにおける「無損失」なコンテキスト引き継ぎ（Handoff）。
-*   **協調 (Coordination)**: GPAC プロトコルに基づく、サブセッションとの高度な任務調整と同期。
 
 ---
 
@@ -259,8 +258,9 @@ hermes plugins uninstall superpowerssuperpowers
 | **`session-handoff`** | `Original` | **[重要]** 肥大化したセッションの「無損失」なコンテキスト引き継ぎ。 | 「セッションをリセットして引き継いで」 |
 | **`observation-distiller`** | `Original` | **[最重要]** 経験を「知見の地層」として採取・昇格・ポータブル化する。 | 「今回の学びを知見として蒸留して」 |
 | **`roadmap-management`** | `Original` | 長期セッションの「現在地」と「目標」を常に可視化。 | 「現在のロードマップを表示して」 |
-| **`session-coordination`** | `Original` | **GPAC**: 親セッションとサブセッション間の高度な任務同期。 | 「この任務をサブセッションに任せたい」 |
 | **`session-retrospective`** | `Original` | セッション終了時の体系的な振り返りと、物理的な改善。 | 「セッションを終了して振り返りを行いたい」 |
+
+**非推奨**　[session-coordination（GPAC）の削除予定と移行手順](#gpac-deprecation)
 
 ---
 
@@ -338,12 +338,16 @@ AI エージェントは、実行時に以下の 4 つの層を順にスキャ�
 > mv ~/.antigravity/sub-sessions ~/.agents/sub-sessions   # GPAC SSOT
 > ```
 
-### 3. Peer-Agent Coordination (GPAC)
+<a id="gpac-deprecation"></a>
 
-親セッションとサブセッションの間で任務を確実に同期するための独自通信プロトコルです。
-*   **任務の委譲 (Spawn)**: コンテキストを適切に制限し、サブセッションへ任務を物理的に分離して委譲。
-*   **結果の帰還 (Import)**: サブセッションでの成果を構造化されたレポートとして親セッションへ統合。
-*   **整合性の維持**: セッションを跨いでも「現在地」を見失わず、大規模開発の迷走を物理的に防ぎます。
+### 3. 非推奨の session-coordination（GPAC）
+
+- **2027年1月1日（日本時間）** に非推奨としました。移行期間中は、利用者が GPAC または `session-coordination` を明示した場合に限り使用します。
+- **2027年4月1日（日本時間）以降**、この告知の公開から90日以上経過した最初のリリースで、スキルと専用 CLI を削除する予定です。
+
+新しい作業を別セッションに任せる場合、Herdr 環境では「herdr で別のエージェントに調査を依頼して」と指定できます。Herdr は別途導入が必要です。
+
+進行中の任務は更新前に [GPAC の手順](skills/session-coordination/SKILL.md) に沿って `list` で確認し、子セッションで `report`、親セッションで `import` を済ませてください。`~/.agents/sub-sessions/` の記録は削除せず、Herdr への自動移行も行いません。
 
 ---
 
