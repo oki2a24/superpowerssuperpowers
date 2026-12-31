@@ -20,7 +20,10 @@
     - **[残題] `observation-distiller` との密結合**: 振り返り時に特定された改善案を、`observation-distiller` に直接引き渡して実行するプロンプトの自動化。
 - [ ] **`session-coordination` の削除**（2027-01-01 非推奨化）
     - [README の告知](../README.md#gpac-deprecation)の公開日を確認し、公開から90日以上経過し、かつ2027-04-01以降となる最初のリリースで実施する。
-    - スキル、専用テンプレート、`scripts/gpac_sub.mjs`、専用テスト、運用中の参照を整理し、残存参照とテスト結果を確認する。利用者の保存データは残す。
+    - 2027-04-01 09:00（日本時間）から、配布更新の push 前に `scripts/finish_check.mjs` がスキルまたは CLI の残存を検出すると停止する。利用者の `~/.agents/sub-sessions/` は操作しない。
+    - [ ] `skills/session-coordination/`、`scripts/gpac_sub.mjs`、`observations/session-coordination.md` と専用テスト（`test_gpac_sub*.mjs`、`test_reminder_visuals.mjs`）を削除する。
+    - [ ] `git grep -inE 'session-coordination|gpac|agy-sub' -- skills scripts observations tests README.md` で参照を点検し、振り返りの例と README を更新する。履歴資料は残す。
+    - [ ] 3つの配布版を更新し、期限チェックとそのテストを削除する。関連テストとコミット後の `node scripts/finish_check.mjs origin/main` を実行する。
 
 ## 3. 自己進化の規律 (Self-Evolutionary Discipline) - Observations による自律化
 - [x] **[基盤] Observations 駆動型アダプテーションの導入**:

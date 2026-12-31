@@ -172,3 +172,35 @@ test('finish_check.mjs - 異常系: AGENTS.md の変更を検知して非ゼロ�
     fs.rmSync(repoPath, { recursive: true, force: true });
   }
 });
+
+test('削除期限以降の配布版では GPAC のスキルと CLI の残存をそれぞれ拒否する', t => {
+  // why: 移行期間を守りつつ、片方だけ削除した状態で次の配布版を公開させない。
+  const cwd = createTempRepo();
+  t.after(() => fs.rmSync(cwd, { recursive: true, force: true }));
+  const git = (...args) => assert.equal(spawnSync('git', args, { cwd }).status, 0);
+  const files = ['skills/session-coordination/SKILL.md', 'scripts/gpac_sub.mjs'];
+  const check = time => spawnSync('node', [
+    '--import', 'data:text/javascript,' + encodeURIComponent(`Date.now = () => Date.parse("${time}")`),
+    SCRIPT_PATH, 'HEAD~1'
+  ], { cwd, encoding: 'utf8' });
+  for (const [index, file] of [...files, null].entries()) {
+    if (index) fs.unlinkSync(path.join(cwd, files[index - 1]));
+    if (file) {
+      fs.mkdirSync(path.dirname(path.join(cwd, file)), { recursive: true });
+      fs.writeFileSync(path.join(cwd, file), 'GPAC');
+    }
+    for (const manifest of ['package.json', 'antigravity-extension.json', '.codex-plugin/plugin.json']) {
+      fs.writeFileSync(path.join(cwd, manifest), JSON.stringify({ version: '1.0.' + (index + 1) }));
+    }
+    git('add', '.');
+    git('commit', '-m', 'release');
+    assert.equal(check('2027-04-01T08:59:59+09:00').status, 0);
+    const result = check('2027-04-01T09:00:00+09:00');
+    if (file) {
+      assert.equal(result.status, 1);
+      assert.match(result.stderr, /GPAC/);
+    } else {
+      assert.equal(result.status, 0);
+    }
+  }
+});

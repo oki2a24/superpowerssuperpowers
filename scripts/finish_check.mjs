@@ -58,6 +58,19 @@ const hasCoreChanges = files.some(f =>
   coreDirectories.some(dir => f.startsWith(dir)) ||
   f === 'AGENTS.md'
 );
+// 2027年1月1日の告知公開から90日を確保し、次の配布更新で削除を確認する。
+const removalDue = Date.parse('2027-04-01T09:00:00+09:00');
+if (!staged && Date.now() >= removalDue &&
+    (hasCoreChanges || versionManifests.some(file => files.includes(file)))) {
+  const remaining = runGit(['ls-tree', '-r', '--name-only', 'HEAD', '--',
+    'skills/session-coordination', 'scripts/gpac_sub.mjs']);
+  if (remaining) {
+    console.error('❌ FAIL: GPAC の削除期限を過ぎています。docs/TODO.md に沿って削除してください。');
+    console.error(remaining);
+    hasError = true;
+  }
+}
+
 const manifestVersions = versionManifests.map(manifest => {
   try {
     const content = staged ? runGit(['show', ':' + manifest]) : readFileSync(manifest, 'utf8');
